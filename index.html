@@ -66,9 +66,58 @@ h2{font:900 clamp(38px,6.4vw,96px)/.98 var(--serif);letter-spacing:-.02em;margin
 footer{border-top:1px solid var(--ln);padding:26px max(20px,3vw) max(26px,env(safe-area-inset-bottom));color:var(--mut)}
 @media(max-width:700px){.links a:not(.btn){display:none}.cr{grid-template-columns:1fr}.bar span:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#galaxy-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#hero,section,footer{position:relative;z-index:1}
+
+/* ---- ChromaGrid (ported from React Bits, reveal="card") ---- */
+.chroma-grid{--chroma-r:260px;--chroma-gray:1;--chroma-dim:.18;--chroma-glow:.5;--chroma-border:1;--chroma-fade:.6s;--chroma-ratio:16 / 10;--chroma-radius:14px;
+ --chroma-tile:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));--chroma-tile-edge:rgba(255,255,255,.08);--chroma-tile-highlight:rgba(255,255,255,.12);
+ --chroma-tile-shadow:0 4px 10px -4px rgba(0,0,0,.7);--chroma-media-edge:rgba(255,255,255,.06);--chroma-well:#0c0c0f;--chroma-ink:#F4F4F0;--chroma-muted:rgba(244,244,240,.55);
+ --chroma-hover:brightness(1.1);--chroma-press:brightness(.85);position:relative;width:100%;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.chroma-grid.has-frame{padding:10px;border-radius:calc(var(--chroma-radius) + 10px);background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 44px -20px rgba(0,0,0,.8)}
+.chroma-grid-inner{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.chroma-card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:6px;box-sizing:border-box;border-radius:var(--chroma-radius);background:var(--chroma-tile);box-shadow:var(--chroma-tile-shadow);color:var(--chroma-ink);overflow:hidden;isolation:isolate;cursor:pointer;transition:filter .25s ease}
+.chroma-card:hover{filter:var(--chroma-hover)}.chroma-card:active{filter:var(--chroma-press)}
+.chroma-card:focus-visible{outline:1px solid var(--chroma-ink);outline-offset:2px}
+.chroma-card.feat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:18px;align-items:center;padding:16px 20px}
+.chroma-card.feat .chroma-media{width:100%;max-width:240px;justify-self:end;aspect-ratio:16 / 10}
+.chroma-card.feat .chroma-info{order:-1;padding:0;gap:6px}
+.chroma-wash{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(130% 70% at 50% 100%,var(--chroma-accent),transparent 72%);opacity:0;transition:opacity var(--chroma-fade) ease}
+.chroma-media{position:relative;z-index:1;aspect-ratio:var(--chroma-ratio);border-radius:max(0px,calc(var(--chroma-radius) - 6px));overflow:hidden;background:var(--chroma-well)}
+.chroma-media img{position:absolute;inset:0;display:block;width:100%;height:100%;box-sizing:border-box;padding:6px;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.chroma-mono{filter:grayscale(var(--chroma-gray)) brightness(calc(1 - var(--chroma-dim)))}
+.chroma-color{opacity:0;transition:opacity var(--chroma-fade) ease}
+.chroma-media-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--chroma-media-edge);pointer-events:none}
+.chroma-info{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:0;padding:2px 4px 4px}
+.chroma-title{font-size:13px;font-weight:500;line-height:1.3;letter-spacing:-.01em}
+.chroma-subtitle{font-size:11px;line-height:1.35;color:var(--chroma-muted)}
+.chroma-card.feat .chroma-title{font:700 clamp(20px,2.2vw,28px)/1.12 var(--serif);letter-spacing:-.01em}
+.chroma-card.feat .chroma-subtitle{font-size:12.5px}
+.chroma-card-rim,.chroma-card-glow{position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none}
+.chroma-card-rim{box-shadow:inset 0 0 0 1px var(--chroma-tile-edge),inset 0 1px 0 var(--chroma-tile-highlight)}
+.chroma-card-glow{box-shadow:inset 0 0 0 1px var(--chroma-accent),inset 0 0 16px -8px var(--chroma-accent);opacity:0;transition:opacity var(--chroma-fade) ease}
+.chroma-card:hover .chroma-wash,.chroma-card:focus-visible .chroma-wash{opacity:calc(var(--chroma-glow) * .45);transition-duration:.3s}
+.chroma-card:hover .chroma-color,.chroma-card:focus-visible .chroma-color{opacity:1;transition-duration:.3s}
+.chroma-card:hover .chroma-card-glow,.chroma-card:focus-visible .chroma-card-glow{opacity:var(--chroma-border);transition-duration:.3s}
+.chroma-media.is-missing img{display:none}
+.chroma-media.is-missing:after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(22px,3vw,34px) var(--serif);color:rgba(244,244,240,.3);background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(255,255,255,.03) 12px 13px)}
+@media(max-width:900px){.chroma-grid-inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.chroma-grid-inner{grid-template-columns:1fr}.chroma-card.feat{grid-template-columns:1fr;gap:10px;padding:10px 12px}.chroma-card.feat .chroma-info{order:0;padding:2px 4px 4px}.chroma-card.feat .chroma-media{max-width:none;justify-self:stretch}}
+/* ---- certificate lightbox ---- */
+.lb{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(5,5,5,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;transition:opacity .25s}
+.lb[hidden]{display:none}.lb.on{opacity:1}
+.lb-card{position:relative;width:min(960px,100%);max-height:92svh;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:12px;border-radius:24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 80px -20px #000;transform:scale(.97);transition:transform .25s}
+.lb.on .lb-card{transform:none}
+.lb-img{position:relative;min-height:200px;display:grid;place-items:center;background:#0c0c0f;border-radius:14px;overflow:hidden}
+.lb-img img{display:block;max-width:100%;max-height:68svh;object-fit:contain}
+.lb-img.is-missing img{display:none}.lb-img.is-missing:after{content:attr(data-miss);padding:40px 20px;text-align:center;font:400 12px/1.6 var(--mono);color:var(--mut)}
+.lb-cap{padding:2px 10px 8px}.lb-cap h3{font:700 clamp(20px,2.6vw,28px)/1.15 var(--serif)}.lb-cap p{color:var(--mut);font-size:15px;margin-top:4px}
+.lb-x{position:absolute;top:20px;right:20px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(5,5,5,.7);border:1px solid rgba(255,255,255,.18);color:var(--ink);font:400 22px/1 Geist,sans-serif;cursor:pointer;transition:background .2s}
+.lb-x:hover{background:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
+<canvas id="galaxy-bg" aria-hidden="true"></canvas>
 <nav>
   <a class="brand" href="#hero" aria-label="Vineet Inamdar, home"><b>Vineet Inamdar</b><span>Backend &amp; AI Developer</span></a>
   <div class="links"><a href="#work">Work</a><a href="#stack">Stack</a><a href="#proof">Credentials</a><a class="btn" href="#contact">Contact ↗</a></div>
@@ -110,13 +159,60 @@ footer{border-top:1px solid var(--ln);padding:26px max(20px,3vw) max(26px,env(sa
 <section id="proof">
   <h2>Honors &amp; certifications</h2>
   <p class="lead">National rankings and industry coursework in AI and software development.</p>
-  <div>
-    <div class="cr top"><b>AIR 1,396</b><div><h3>HCLTech Naukri Campus Young Turks '26</h3><p>Top 4.6% nationally in Round 2 (Coding, Data Science &amp; AI). In Round 1: 98.06 percentile and a Certificate of Merit.</p></div></div>
-    <div class="cr"><b>LangChain</b><div><h3>LangGraph Essentials</h3></div></div>
-    <div class="cr"><b>IBM SkillsBuild</b><div><h3>AI Fundamentals: Language and Vision in AI</h3></div></div>
-    <div class="cr"><b>HackerRank</b><div><h3>Python (Basic)</h3></div></div>
-    <div class="cr"><b>IIT Madras &amp; DSU</b><div><h3>8-Week Certification Course &amp; Commit Zero</h3><p>Commit Zero was the DSU Git and GitHub workshop.</p></div></div>
+  <div class="chroma-grid has-frame" data-reveal="card">
+  <div class="chroma-grid-inner">
+    <article class="chroma-card feat" tabindex="0" role="button" style="--chroma-accent:#38bdf8" data-title="HCLTech Naukri Campus Young Turks &#x27;26" data-sub="AIR 1,396 · Top 4.6% Nationally (Round 2) · 98.06%ile (Round 1)" aria-label="View certificate: HCLTech Naukri Campus Young Turks &#x27;26">
+      <span class="chroma-wash" aria-hidden="true"></span>
+      <div class="chroma-media" data-label="HCLTech">
+        <img class="chroma-mono" src="./certs/young-turks.png" alt="HCLTech Naukri Campus Young Turks &#x27;26" loading="lazy">
+        <img class="chroma-color" src="./certs/young-turks.png" alt="" aria-hidden="true" loading="lazy">
+        <span class="chroma-media-rim" aria-hidden="true"></span>
+      </div>
+      <div class="chroma-info"><span class="chroma-title">HCLTech Naukri Campus Young Turks &#x27;26</span><span class="chroma-subtitle">AIR 1,396 · Top 4.6% Nationally (Round 2) · 98.06%ile (Round 1)</span></div>
+      <span class="chroma-card-rim" aria-hidden="true"></span><span class="chroma-card-glow" aria-hidden="true"></span>
+    </article>
+    <article class="chroma-card" tabindex="0" role="button" style="--chroma-accent:#ff9900" data-title="AWS Cloud Quest: Generative AI Practitioner" data-sub="Amazon Web Services" aria-label="View certificate: AWS Cloud Quest: Generative AI Practitioner">
+      <span class="chroma-wash" aria-hidden="true"></span>
+      <div class="chroma-media" data-label="AWS">
+        <img class="chroma-mono" src="./certs/aws-genai.png" alt="AWS Cloud Quest: Generative AI Practitioner" loading="lazy">
+        <img class="chroma-color" src="./certs/aws-genai.png" alt="" aria-hidden="true" loading="lazy">
+        <span class="chroma-media-rim" aria-hidden="true"></span>
+      </div>
+      <div class="chroma-info"><span class="chroma-title">AWS Cloud Quest: Generative AI Practitioner</span><span class="chroma-subtitle">Amazon Web Services</span></div>
+      <span class="chroma-card-rim" aria-hidden="true"></span><span class="chroma-card-glow" aria-hidden="true"></span>
+    </article>
+    <article class="chroma-card" tabindex="0" role="button" style="--chroma-accent:#34d399" data-title="LangGraph Essentials" data-sub="LangChain Academy" aria-label="View certificate: LangGraph Essentials">
+      <span class="chroma-wash" aria-hidden="true"></span>
+      <div class="chroma-media" data-label="LangChain">
+        <img class="chroma-mono" src="./certs/langgraph.png" alt="LangGraph Essentials" loading="lazy">
+        <img class="chroma-color" src="./certs/langgraph.png" alt="" aria-hidden="true" loading="lazy">
+        <span class="chroma-media-rim" aria-hidden="true"></span>
+      </div>
+      <div class="chroma-info"><span class="chroma-title">LangGraph Essentials</span><span class="chroma-subtitle">LangChain Academy</span></div>
+      <span class="chroma-card-rim" aria-hidden="true"></span><span class="chroma-card-glow" aria-hidden="true"></span>
+    </article>
+    <article class="chroma-card" tabindex="0" role="button" style="--chroma-accent:#60a5fa" data-title="AI Fundamentals: Language and Vision in AI" data-sub="IBM SkillsBuild" aria-label="View certificate: AI Fundamentals: Language and Vision in AI">
+      <span class="chroma-wash" aria-hidden="true"></span>
+      <div class="chroma-media" data-label="IBM">
+        <img class="chroma-mono" src="./certs/ibm-ai.png" alt="AI Fundamentals: Language and Vision in AI" loading="lazy">
+        <img class="chroma-color" src="./certs/ibm-ai.png" alt="" aria-hidden="true" loading="lazy">
+        <span class="chroma-media-rim" aria-hidden="true"></span>
+      </div>
+      <div class="chroma-info"><span class="chroma-title">AI Fundamentals: Language and Vision in AI</span><span class="chroma-subtitle">IBM SkillsBuild</span></div>
+      <span class="chroma-card-rim" aria-hidden="true"></span><span class="chroma-card-glow" aria-hidden="true"></span>
+    </article>
+    <article class="chroma-card" tabindex="0" role="button" style="--chroma-accent:#f59e0b" data-title="Data Science &amp; AI (8-Week Certification)" data-sub="IIT Madras" aria-label="View certificate: Data Science &amp; AI (8-Week Certification)">
+      <span class="chroma-wash" aria-hidden="true"></span>
+      <div class="chroma-media" data-label="IIT Madras">
+        <img class="chroma-mono" src="./certs/iitm-dsai.jpg" alt="Data Science &amp; AI (8-Week Certification)" loading="lazy">
+        <img class="chroma-color" src="./certs/iitm-dsai.jpg" alt="" aria-hidden="true" loading="lazy">
+        <span class="chroma-media-rim" aria-hidden="true"></span>
+      </div>
+      <div class="chroma-info"><span class="chroma-title">Data Science &amp; AI (8-Week Certification)</span><span class="chroma-subtitle">IIT Madras</span></div>
+      <span class="chroma-card-rim" aria-hidden="true"></span><span class="chroma-card-glow" aria-hidden="true"></span>
+    </article>
   </div>
+</div>
 </section>
 
 <section id="contact">
@@ -125,6 +221,14 @@ footer{border-top:1px solid var(--ln);padding:26px max(20px,3vw) max(26px,env(sa
 </section>
 
 <footer>© 2026 Vineet Inamdar. B.Tech CSE '30, Dayananda Sagar University.</footer>
+
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Certificate preview" hidden>
+  <div class="lb-card">
+    <button class="lb-x" type="button" aria-label="Close preview">×</button>
+    <div class="lb-img"><img alt=""></div>
+    <div class="lb-cap"><h3></h3><p></p></div>
+  </div>
+</div>
 
 <script>
 (()=>{
@@ -279,6 +383,361 @@ Promise.all([
 document.querySelectorAll('.cell').forEach(el=>el.addEventListener('pointermove',e=>{
   const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px');
 }));
+})();
+
+/* ---------- Galaxy starfield background (React Bits <Galaxy />, ported to vanilla JS) ---------- */
+(()=>{
+const canvas=document.getElementById('galaxy-bg');if(!canvas)return;
+const container=canvas;
+const MAX_LAYERS=8,MAX_COLORS=4,INTRO_SECONDS=2.2;
+const VERTEX=`#version 300 es
+in vec2 aPosition;
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+const FRAGMENT=`#version 300 es
+precision highp float;
+precision highp int;
+uniform float uTime;
+uniform vec2 uResolution;
+uniform vec2 uFocal;
+uniform vec2 uRotation;
+uniform float uGloss;
+uniform float uDepth;
+uniform float uDensity;
+uniform float uHueShift;
+uniform float uSpeed;
+uniform vec2 uMouse;
+uniform float uStarGlow;
+uniform float uFlareGain;
+uniform float uSquash;
+uniform float uSaturation;
+uniform float uMouseRepulsion;
+uniform float uTwinkleIntensity;
+uniform float uRotationAngle;
+uniform float uRepulsionStrength;
+uniform float uMouseActiveFactor;
+uniform float uAutoCenterRepulsion;
+uniform int uLayers;
+uniform vec3 uColors[${MAX_COLORS}];
+uniform int uColorCount;
+uniform float uWarp;
+uniform float uReveal;
+uniform float uMode;
+uniform vec3 uBackground;
+uniform float uOpacity;
+out vec4 outColor;
+
+#define STAR_COLOR_CUTOFF 0.2
+#define MAT45 mat2(0.7071, -0.7071, 0.7071, 0.7071)
+#define PERIOD 3.0
+
+float Hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float tri(float x) {
+  return abs(fract(x) * 2.0 - 1.0);
+}
+
+float tris(float x) {
+  float t = fract(x);
+  return 1.0 - smoothstep(0.0, 1.0, abs(2.0 * t - 1.0));
+}
+
+float trisn(float x) {
+  float t = fract(x);
+  return 2.0 * (1.0 - smoothstep(0.0, 1.0, abs(2.0 * t - 1.0))) - 1.0;
+}
+
+vec3 hsv2rgb(vec3 c) {
+  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+
+float Star(vec2 uv, float flare, vec2 radial, float invReach) {
+#ifdef WARP
+  float along = dot(uv, radial);
+  float d = sqrt(max(dot(uv, uv) - uSquash * along * along, 0.0));
+#else
+  float d = length(uv);
+#endif
+  float m = uStarGlow / d;
+  float rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 1000.0));
+  m += rays * flare * uFlareGain;
+  uv *= MAT45;
+  rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 1000.0));
+  m += rays * 0.3 * flare * uFlareGain;
+  m *= smoothstep(1.0, 0.2, d * invReach);
+#ifdef WARP
+  m *= mix(1.0, smoothstep(1.0, 0.55, length(uv) * invReach), min(uWarp * 4.0, 1.0));
+#endif
+  return m;
+}
+
+vec3 StarLayer(vec2 uv, vec2 radial, vec2 repelAt, float pushCells, float spread) {
+  vec3 col = vec3(0.0);
+  vec2 gv = fract(uv) - 0.5;
+  vec2 id = floor(uv);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 offset = vec2(float(x), float(y));
+      vec2 si = id + offset;
+      float seed = Hash21(si);
+      float size = fract(seed * 345.32);
+      float glossLocal = tri(uGloss / (PERIOD * seed + 1.0));
+      float flareSize = smoothstep(0.9, 1.0, size) * glossLocal;
+
+#ifdef PALETTE
+      float pick = Hash21(si + 7.0) * float(uColorCount);
+      vec3 base = uColors[int(min(floor(pick), float(uColorCount - 1)))];
+#else
+      float red = smoothstep(STAR_COLOR_CUTOFF, 1.0, Hash21(si + 1.0)) + STAR_COLOR_CUTOFF;
+      float blu = smoothstep(STAR_COLOR_CUTOFF, 1.0, Hash21(si + 3.0)) + STAR_COLOR_CUTOFF;
+      float grn = min(red, blu) * seed;
+      vec3 base = vec3(red, grn, blu);
+      float hue = atan(base.g - base.r, base.b - base.r) / (2.0 * 3.14159) + 0.5;
+      hue = fract(hue + uHueShift / 360.0);
+      float sat = length(base - vec3(dot(base, vec3(0.299, 0.587, 0.114)))) * uSaturation;
+      float val = max(max(base.r, base.g), base.b);
+      base = hsv2rgb(vec3(hue, sat, val));
+#endif
+
+      vec2 pad = vec2(tris(seed * 34.0 + uTime * uSpeed / 10.0), tris(seed * 38.0 + uTime * uSpeed / 30.0)) - 0.5;
+      vec2 shift = vec2(0.0);
+      float invReach = 1.0;
+#ifdef REPEL
+      vec2 away = si + 0.5 + pad - repelAt;
+      float dist = length(away);
+      float q = dist * spread;
+      float cells = pushCells * exp(-q * q);
+      float moved = cells * inversesqrt(1.0 + cells * cells * 2.78);
+      shift = away * (moved / max(dist, 0.0001));
+      invReach = 1.0 / (1.0 - moved);
+#endif
+      float star = Star(gv - offset - pad - shift, flareSize, radial, invReach);
+      float twinkle = trisn(uTime * uSpeed + seed * 6.2831) * 0.5 + 1.0;
+      twinkle = mix(1.0, twinkle, uTwinkleIntensity);
+      col += star * twinkle * size * base;
+    }
+  }
+  return col;
+}
+
+void main() {
+  vec2 focalPx = uFocal * uResolution;
+  vec2 uv = (gl_FragCoord.xy - focalPx) / uResolution.y;
+  vec2 mouseNorm = uMouse - vec2(0.5);
+
+  vec2 repelAt = vec2(0.0);
+  float strength = 0.0;
+  float push = 0.0;
+  if (uAutoCenterRepulsion > 0.0) {
+    strength = uAutoCenterRepulsion;
+    push = strength * 0.05;
+  } else if (uMouseRepulsion > 0.5) {
+    repelAt = (uMouse * uResolution - focalPx) / uResolution.y;
+    strength = max(uRepulsionStrength, 0.0);
+    push = strength * 0.05 * uMouseActiveFactor;
+  } else {
+    uv += mouseNorm * 0.1 * uMouseActiveFactor;
+  }
+  float radius = 0.16 + 0.04 * strength;
+
+  vec2 radial = length(uv) > 0.0001 ? normalize(uv) : vec2(1.0, 0.0);
+  float angle = uRotationAngle;
+  uv = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * uv;
+  uv = mat2(uRotation.x, -uRotation.y, uRotation.y, uRotation.x) * uv;
+  radial = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * radial;
+  radial = mat2(uRotation.x, -uRotation.y, uRotation.y, uRotation.x) * radial;
+  repelAt = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * repelAt;
+  repelAt = mat2(uRotation.x, -uRotation.y, uRotation.y, uRotation.x) * repelAt;
+
+  vec3 col = vec3(0.0);
+  float layers = float(uLayers);
+  for (int k = 0; k < ${MAX_LAYERS}; k++) {
+    if (k >= uLayers) break;
+    float i = float(k) / layers;
+    float depth = fract(i + uDepth);
+    float scale = mix(20.0 * uDensity, 0.5 * uDensity, depth);
+    float fade = depth * smoothstep(1.0, 0.9, depth);
+    vec2 offset = vec2(i * 453.32);
+    col += StarLayer(uv * scale + offset, radial, repelAt * scale + offset, push * scale, 1.0 / (scale * radius)) * fade;
+  }
+  col *= uReveal;
+
+  if (uMode > 1.5) {
+    vec3 lit = col * smoothstep(0.0, 0.3, length(col));
+    float energy = max(max(lit.r, lit.g), lit.b);
+    vec3 tint = lit / max(energy, 0.0001);
+    vec3 ink = tint * (0.16 / max(dot(tint, vec3(0.2126, 0.7152, 0.0722)), 0.16));
+    float coverage = pow(min(energy * 1.3, 1.0), 1.3) * 0.92 * uOpacity;
+    outColor = uMode > 2.5 ? vec4(ink * coverage, coverage) : vec4(mix(uBackground, ink, coverage), 1.0);
+  } else if (uMode > 0.5) {
+    float alpha = min(smoothstep(0.0, 0.3, length(col)), 1.0) * uOpacity;
+    outColor = vec4(col * alpha, alpha);
+  } else {
+    outColor = vec4(mix(uBackground, col, uOpacity), 1.0);
+  }
+}`;
+
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const keyOf=(palette,repel,warp)=>(palette?4:0)+(repel?2:0)+(warp?1:0);
+const start=(gl,palette,repel,warp)=>{
+  const defines=`${palette?'#define PALETTE\n':''}${repel?'#define REPEL\n':''}${warp?'#define WARP\n':''}`;
+  const program=gl.createProgram(),vertex=gl.createShader(gl.VERTEX_SHADER),fragment=gl.createShader(gl.FRAGMENT_SHADER);
+  if(!program||!vertex||!fragment)return null;
+  gl.shaderSource(vertex,VERTEX);gl.shaderSource(fragment,FRAGMENT.replace('\n',`\n${defines}`));
+  gl.compileShader(vertex);gl.compileShader(fragment);
+  gl.attachShader(program,vertex);gl.attachShader(program,fragment);
+  gl.bindAttribLocation(program,0,'aPosition');gl.linkProgram(program);
+  gl.deleteShader(vertex);gl.deleteShader(fragment);return program;
+};
+const finish=(gl,program)=>{
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+  const uniforms={},count=gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<count;i++){const info=gl.getActiveUniform(program,i);if(info)uniforms[info.name.replace('[0]','')]=gl.getUniformLocation(program,info.name)}
+  return{program,uniforms};
+};
+
+/* props (as requested) */
+const s={focal:[.5,.5],rotation:[1,0],starSpeed:.5,density:1.4,hueShift:140,disableAnimation:false,speed:1,mouseInteraction:true,
+  glowIntensity:.26,saturation:0,mouseRepulsion:true,repulsionStrength:2,twinkleIntensity:.6,rotationSpeed:.1,autoCenterRepulsion:0,
+  transparent:true,lightMode:false,palette:["#ffffff","#ffd9a3","#a8c8ff"].slice(0,MAX_COLORS),starSize:1,flareIntensity:1.4,layers:4,
+  reverse:false,clickWarp:true,intro:true,backgroundColor:undefined,opacity:.85,dpr:undefined};
+
+const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+if(!gl){canvas.style.display='none';return}
+const parallel=gl.getExtension('KHR_parallel_shader_compile'),programs=new Map();
+const entry=(palette,repel,warp)=>{const key=keyOf(palette,repel,warp);let f=programs.get(key);
+  if(!f){f={program:start(gl,palette,repel,warp),linked:null,done:false};programs.set(key,f)}return f};
+const variant=(palette,repel,warp,wait)=>{const f=entry(palette,repel,warp);
+  if(!f.done&&f.program){if(!wait&&parallel&&!gl.getProgramParameter(f.program,parallel.COMPLETION_STATUS_KHR))return null;
+    f.linked=finish(gl,f.program);f.done=true}return f.linked};
+if(!variant(s.palette.length>0,false,false,true)){canvas.style.display='none';return}
+
+const buffer=gl.createBuffer(),vao=gl.createVertexArray();
+gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+const probe=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
+const cache=new Map();
+const parse=(value,fallback)=>{
+  if(!value)return fallback;const key=String(value);if(cache.has(key))return cache.get(key);
+  let rgb=fallback;
+  if(probe){probe.clearRect(0,0,1,1);probe.fillStyle='#000000';probe.fillStyle=key;probe.fillRect(0,0,1,1);
+    const[r,g,b]=probe.getImageData(0,0,1,1).data;rgb=[r/255,g/255,b/255]}
+  cache.set(key,rgb);return rgb;
+};
+const colors=new Float32Array(MAX_COLORS*3);
+const pointer={x:.5,y:.5,inside:false};
+const state={time:0,gloss:0,depth:0,angle:0,mx:.5,my:.5,active:0,boost:0,reveal:s.intro&&!reduce?0:1};
+let raf=0,last=0,visible=true;
+
+const render=()=>{
+  s.palette.forEach((v,i)=>colors.set(parse(v,[1,1,1]),i*3));
+  const mode=s.lightMode?(s.transparent?3:2):s.transparent?1:0;
+  const background=parse(s.backgroundColor,s.lightMode?[1,1,1]:[0,0,0]);
+  const palette=s.palette.length>0;
+  const repel=s.autoCenterRepulsion>0||(s.mouseRepulsion&&s.repulsionStrength>0&&state.active>0);
+  const warp=state.boost>0;
+  const base=variant(palette,false,false,true);if(!base)return;
+  const program=(repel||warp?variant(palette,repel,warp,false):null)??base,u=program.uniforms;
+  gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program.program);gl.bindVertexArray(vao);
+  gl.uniform1f(u.uTime,state.time);gl.uniform2f(u.uResolution,canvas.width,canvas.height);
+  gl.uniform2f(u.uFocal,s.focal[0],s.focal[1]);gl.uniform2f(u.uRotation,s.rotation[0],s.rotation[1]);
+  gl.uniform1f(u.uGloss,state.gloss);gl.uniform1f(u.uDepth,state.depth);gl.uniform1f(u.uDensity,s.density);
+  gl.uniform1f(u.uHueShift,s.hueShift);gl.uniform1f(u.uSpeed,s.speed);gl.uniform2f(u.uMouse,state.mx,state.my);
+  const stretch=1+state.boost*5;
+  gl.uniform1f(u.uStarGlow,(.05*s.glowIntensity*s.starSize)/Math.pow(stretch,.6));
+  gl.uniform1f(u.uFlareGain,s.glowIntensity*s.flareIntensity);
+  gl.uniform1f(u.uSquash,1-1/(stretch*stretch));gl.uniform1f(u.uSaturation,s.saturation);
+  gl.uniform1f(u.uMouseRepulsion,s.mouseRepulsion?1:0);gl.uniform1f(u.uTwinkleIntensity,s.twinkleIntensity);
+  gl.uniform1f(u.uRotationAngle,state.angle);gl.uniform1f(u.uRepulsionStrength,s.repulsionStrength);
+  gl.uniform1f(u.uMouseActiveFactor,state.active);gl.uniform1f(u.uAutoCenterRepulsion,s.autoCenterRepulsion);
+  gl.uniform1i(u.uLayers,s.layers);gl.uniform3fv(u.uColors,colors);gl.uniform1i(u.uColorCount,s.palette.length);
+  gl.uniform1f(u.uWarp,state.boost);
+  const fade=Math.min(1,state.reveal/.35);gl.uniform1f(u.uReveal,fade*fade*(3-2*fade));
+  gl.uniform1f(u.uMode,mode);gl.uniform3fv(u.uBackground,background);gl.uniform1f(u.uOpacity,s.opacity);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+};
+
+const frame=now=>{
+  raf=0;if(!visible||document.hidden)return;
+  const dt=last?clamp((now-last)/1000,.0005,.05):1/60;last=now;
+  const motion=s.disableAnimation||reduce?0:1;
+  if(s.intro&&!reduce&&state.reveal<1){
+    state.reveal=Math.min(1,state.reveal+dt/INTRO_SECONDS);
+    state.boost=Math.max(state.boost,Math.pow(1-state.reveal,2)*1.4);
+  }else if(!s.intro||reduce)state.reveal=1;
+  const flight=(s.starSpeed/10)*(s.reverse?-1:1);
+  state.time+=dt*motion;state.gloss+=dt*flight*motion;
+  state.depth+=dt*flight*s.speed*motion*(1+state.boost*14);
+  state.angle+=dt*s.rotationSpeed*motion;
+  state.boost*=Math.exp(-dt*1.3);if(state.boost<.001)state.boost=0;
+  const follow=1-Math.exp(-dt/.325),engaged=s.mouseInteraction&&pointer.inside&&!reduce;
+  if(engaged){state.mx+=(pointer.x-state.mx)*follow;state.my+=(pointer.y-state.my)*follow}
+  const target=engaged?1:0;state.active+=(target-state.active)*follow;
+  if(Math.abs(target-state.active)<.001)state.active=target;
+  render();
+  const busy=motion>0||state.boost>0||state.active!==target||state.reveal<1;
+  if(busy)raf=requestAnimationFrame(frame);else last=0;
+};
+const wake=()=>{if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(frame)};
+const resize=()=>{
+  const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight),ratio=Math.min(s.dpr||window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));render();wake();
+};
+const locate=e=>{
+  const r=container.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  pointer.inside=x>=0&&y>=0&&x<=r.width&&y<=r.height;pointer.x=x/Math.max(1,r.width);pointer.y=1-y/Math.max(1,r.height);
+};
+const onMove=e=>{locate(e);wake()};
+const onDown=e=>{locate(e);if(!pointer.inside||!s.clickWarp||reduce)return;state.boost=Math.min(1.6,state.boost+1);wake()};
+const onUp=e=>{if(e.pointerType!=='mouse')pointer.inside=false};
+new ResizeObserver(resize).observe(container);
+new IntersectionObserver(en=>{visible=en.some(x=>x.isIntersecting);if(visible){last=0;wake()}}).observe(container);
+window.addEventListener('pointermove',onMove,{passive:true});
+window.addEventListener('pointerdown',onDown,{passive:true});
+window.addEventListener('pointerup',onUp,{passive:true});
+window.addEventListener('pointercancel',onUp,{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{pointer.inside=false});
+document.addEventListener('visibilitychange',()=>{last=0;wake()});
+resize();
+const tinted=s.palette.length>0,repelling=s.autoCenterRepulsion>0||(s.mouseInteraction&&s.mouseRepulsion);
+if(s.clickWarp||s.intro)entry(tinted,false,true);
+if(repelling)entry(tinted,true,false);
+if(repelling&&s.clickWarp)entry(tinted,true,true);
+})();
+
+/* ---------- certificate cards: missing-image fallback + lightbox ---------- */
+(()=>{
+const cards=[...document.querySelectorAll('#proof .chroma-card')],lb=document.getElementById('lb');if(!lb||!cards.length)return;
+const box=lb.querySelector('.lb-img'),img=box.querySelector('img'),h=lb.querySelector('h3'),p=lb.querySelector('p'),x=lb.querySelector('.lb-x');
+let from=null,timer=0;
+img.onerror=()=>box.classList.add('is-missing');img.onload=()=>box.classList.remove('is-missing');
+const close=()=>{lb.classList.remove('on');clearTimeout(timer);timer=setTimeout(()=>{lb.hidden=true},250);document.documentElement.style.overflow='';if(from)from.focus()};
+cards.forEach(c=>{
+  const media=c.querySelector('.chroma-media'),m=c.querySelector('.chroma-mono'),miss=()=>media.classList.add('is-missing');
+  m.addEventListener('error',miss);if(m.complete&&!m.naturalWidth)miss();
+  const open=()=>{
+    from=c;clearTimeout(timer);const src=m.getAttribute('src');
+    box.dataset.miss='Certificate image not found. Add it at '+src;box.classList.toggle('is-missing',media.classList.contains('is-missing'));
+    img.alt=c.dataset.title;img.src=src;h.textContent=c.dataset.title;p.textContent=c.dataset.sub;
+    lb.hidden=false;document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(()=>{lb.classList.add('on');x.focus()});
+  };
+  c.addEventListener('click',open);
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+});
+x.addEventListener('click',close);
+lb.addEventListener('click',e=>{if(e.target===lb)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close()});
 })();
 </script>
 </body>
