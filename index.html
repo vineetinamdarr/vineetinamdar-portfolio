@@ -114,6 +114,21 @@ footer{border-top:1px solid var(--ln);padding:26px max(20px,3vw) max(26px,env(sa
 .lb-cap{padding:2px 10px 8px}.lb-cap h3{font:700 clamp(20px,2.6vw,28px)/1.15 var(--serif)}.lb-cap p{color:var(--mut);font-size:15px;margin-top:4px}
 .lb-x{position:absolute;top:20px;right:20px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(5,5,5,.7);border:1px solid rgba(255,255,255,.18);color:var(--ink);font:400 22px/1 Geist,sans-serif;cursor:pointer;transition:background .2s}
 .lb-x:hover{background:rgba(255,255,255,.14)}
+/* Glyph Lottery heading reveal (#work, #stack, #proof only) */
+.gl-head{font-kerning:none}
+.gl-w{display:inline-block;white-space:nowrap}
+.gl-c{display:inline-block;text-align:center;will-change:transform}
+.gl-wait .gl-c{opacity:0}
+.gl-c.sp{filter:blur(.3px);opacity:.9}
+.gl-c.pop{animation:glPop .6s cubic-bezier(.22,1.3,.36,1),glFlash .6s ease-out}
+@keyframes glPop{0%{transform:translateY(-.22em) scaleY(1.22)}45%{transform:translateY(.05em) scaleY(.93)}75%{transform:translateY(-.015em) scaleY(1.025)}100%{transform:none}}
+@keyframes glFlash{from{color:#a0fff6;text-shadow:0 0 .5em rgba(160,255,246,.8),0 0 .12em rgba(255,255,255,.8)}}
+/* Elastic Lettering (#contact headline only) */
+.el-head{font-kerning:none}
+.el-w{display:inline-block;white-space:nowrap}
+.el-c{display:inline-block;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:grab;will-change:transform}
+.el-drag .el-c{cursor:grabbing}
+.el-c.grab{z-index:3}
 </style>
 </head>
 <body>
@@ -747,6 +762,125 @@ cards.forEach(c=>{
 x.addEventListener('click',close);
 lb.addEventListener('click',e=>{if(e.target===lb)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close()});
+})();
+
+/* ---------- Glyph Lottery: slot-reel heading reveal (edges-in) ---------- */
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+const heads=[...document.querySelectorAll('#work h2,#stack h2,#proof h2')];if(!heads.length)return;
+const SET='!?#$%&*+=/<>@',DUR=.65,STAG=.08,RATE=13,BRAKE=.85,rnd=()=>SET[Math.random()*SET.length|0];
+const jobs=[];let running=false;
+function fit(chars){                       // lock each reel to its final glyph width: zero layout shift
+  chars.forEach(c=>{c.style.width='';c.textContent=c.dataset.f});
+  const w=chars.map(c=>c.getBoundingClientRect().width);
+  chars.forEach((c,i)=>c.style.width=w[i]+'px');
+}
+function lock(c){
+  c._lk=1;c.classList.remove('sp');c.style.transform='';c.textContent=c.dataset.f;c.classList.add('pop');
+  setTimeout(()=>{c.classList.remove('pop');c.style.width=''},700);
+}
+function tick(now){
+  let live=false;
+  for(const j of jobs){
+    if(j.done)continue;
+    const t=Math.max(0,(now-j.t0)/1000),dt=Math.min(.05,Math.max(0,(now-j.last)/1000));j.last=now;let rem=0;
+    j.chars.forEach((c,i)=>{
+      if(c._lk)return;
+      const L=j.lock[i];if(t>=L){lock(c);return}
+      rem++;const p=t/L;c._acc=(c._acc||0)+RATE*(1-BRAKE*p*p)*dt;     // fast start, brakes before locking
+      if(c._acc>=1){c._acc=0;c.textContent=rnd();c.style.transform=`translateY(${((Math.random()-.5)*.14).toFixed(3)}em)`}
+    });
+    if(rem)live=true;else j.done=true;
+  }
+  if(live)requestAnimationFrame(tick);else running=false;
+}
+function begin(j){
+  j.el.classList.remove('gl-wait');
+  j.chars.forEach(c=>{c.classList.add('sp');c.textContent=rnd()});
+  j.t0=j.last=performance.now();jobs.push(j);
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);begin(e.target._gl)}}),{threshold:.35});
+const pending=[];
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
+  heads.forEach(h=>{
+    const text=h.textContent.trim(),chars=[],words=text.split(' ');
+    h.setAttribute('aria-label',text);h.textContent='';h.classList.add('gl-head','gl-wait');
+    words.forEach((word,wi)=>{
+      const w=document.createElement('span');w.className='gl-w';w.setAttribute('aria-hidden','true');
+      for(const ch of word){const c=document.createElement('span');c.className='gl-c';c.dataset.f=ch;c.textContent=ch;w.appendChild(c);chars.push(c)}
+      h.appendChild(w);if(wi<words.length-1)h.appendChild(document.createTextNode(' '));
+    });
+    const n=chars.length,j={el:h,chars,lock:chars.map((_,i)=>DUR+Math.min(i,n-1-i)*STAG),t0:0,last:0,done:false};
+    h._gl=j;fit(chars);pending.push(j);io.observe(h);
+  });
+});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>pending.forEach(j=>{if(!j.t0)fit(j.chars)}))});
+})();
+
+/* ---------- Elastic Lettering: grab, stretch, fling, spring back (#contact headline) ---------- */
+(()=>{
+const h=document.querySelector('#contact h2');if(!h)return;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;         // static headline
+const text=h.textContent.trim(),words=text.split(' '),els=[];
+h.setAttribute('aria-label',text);h.textContent='';h.classList.add('el-head');
+words.forEach((word,wi)=>{
+  const w=document.createElement('span');w.className='el-w';w.setAttribute('aria-hidden','true');
+  for(const ch of word){const c=document.createElement('span');c.className='el-c';c.textContent=ch;w.appendChild(c);els.push(c)}
+  h.appendChild(w);if(wi<words.length-1)h.appendChild(document.createTextNode(' '));
+});
+const L=els.map(el=>({el,x:0,y:0,vx:0,vy:0,tx:0,ty:0,cx:0,cy:0})),MAXP=120;
+let drag=null,raf=0,last=0,ptr={x:0,y:0,vx:0,vy:0,t:0};
+const rubber=(dx,dy)=>{const r=Math.hypot(dx,dy);if(r<1e-3)return[0,0];const m=MAXP*(1-Math.exp(-r/MAXP));return[dx/r*m,dy/r*m]};  // rubber-band resistance
+function aim(){                                                           // Gaussian elastic-band falloff around the grabbed letter
+  if(!drag)return;const[dx,dy]=rubber(ptr.x-drag.sx,ptr.y-drag.sy),s2=2*drag.sig*drag.sig;
+  for(const o of L){const f=Math.exp(-((o.cx-drag.cx)**2+(o.cy-drag.cy)**2)/s2);o.tx=dx*f;o.ty=dy*f}
+}
+function paint(o){
+  const m=Math.min(Math.hypot(o.x,o.y)/MAXP,1.4),th=Math.atan2(o.y,o.x)*180/Math.PI,
+        sx=1+.28*m,sy=1-.14*m,rot=Math.max(-1.3,Math.min(1.3,o.x/MAXP))*9;   // squash & stretch + tilt from displacement
+  o.el.style.transform=`translate(${o.x.toFixed(2)}px,${o.y.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) rotate(${th.toFixed(1)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)}) rotate(${(-th).toFixed(1)}deg)`;
+}
+function frame(now){
+  raf=0;const dt=Math.min(1/30,Math.max(.001,(now-last)/1000||.016));last=now;
+  const k=drag?240:120,c=drag?18:6.5;                                     // crisp while held, low damping (wobble) after release
+  let moving=false;
+  for(const o of L){
+    o.vx+=(-k*(o.x-o.tx)-c*o.vx)*dt;o.vy+=(-k*(o.y-o.ty)-c*o.vy)*dt;
+    o.x+=o.vx*dt;o.y+=o.vy*dt;
+    const rest=Math.abs(o.x-o.tx)<.05&&Math.abs(o.y-o.ty)<.05&&Math.abs(o.vx)<.05&&Math.abs(o.vy)<.05;
+    if(rest){o.x=o.tx;o.y=o.ty;o.vx=o.vy=0}else moving=true;
+    if(rest&&!o.tx&&!o.ty)o.el.style.transform='';else paint(o);
+  }
+  if(moving)raf=requestAnimationFrame(frame);else last=0;                 // fully settled: loop stops, zero idle CPU
+}
+const wake=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+h.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('.el-c');
+  if(!el||drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
+  L.forEach(o=>{o.cx=o.el.offsetLeft+o.el.offsetWidth/2;o.cy=o.el.offsetTop+o.el.offsetHeight/2});
+  const g=L.find(o=>o.el===el),avg=L.reduce((a,o)=>a+o.el.offsetWidth,0)/L.length;
+  drag={id:e.pointerId,g,sx:e.clientX,sy:e.clientY,cx:g.cx,cy:g.cy,sig:1.4*avg};
+  ptr={x:e.clientX,y:e.clientY,vx:0,vy:0,t:performance.now()};
+  el.classList.add('grab');h.classList.add('el-drag');document.body.style.cursor='grabbing';
+  aim();wake();
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const now=performance.now(),dt=Math.max(1,now-ptr.t)/1000;
+  ptr.vx=ptr.vx*.6+((e.clientX-ptr.x)/dt)*.4;ptr.vy=ptr.vy*.6+((e.clientY-ptr.y)/dt)*.4;
+  ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=now;aim();wake();
+},{passive:true});
+const release=e=>{
+  if(!drag||(e&&e.pointerId!==drag.id))return;
+  const g=drag.g,v=Math.hypot(ptr.vx,ptr.vy),cap=Math.min(1,1400/(v||1));
+  if(performance.now()-ptr.t<80){g.vx+=ptr.vx*cap*.35;g.vy+=ptr.vy*cap*.35}   // fling: inject release velocity
+  g.el.classList.remove('grab');h.classList.remove('el-drag');document.body.style.cursor='';
+  drag=null;L.forEach(o=>{o.tx=0;o.ty=0});wake();
+};
+addEventListener('pointerup',release,{passive:true});
+addEventListener('pointercancel',release,{passive:true});
 })();
 </script>
 </body>
